@@ -3,23 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>大腦體操 - 找出不同字 (教學座標版)</title>
+    <title>大腦體操 - 找出不同字 (專業互動版)</title>
     <style>
         :root {
-            --primary: #8b5cf6;
-            --primary-dark: #6d28d9;
-            --bg-color: #f5f3ff;
-            --text-main: #1e1b4b;
+            --primary: #6d28d9;
+            --primary-light: #ddd6fe;
+            --secondary: #f59e0b;
+            --bg-color: #f8fafc;
+            --text-main: #1e293b;
+            --coord-bg: #4c1d95; /* 深紫色背景增加座標對比 */
+            --coord-text: #ffffff;
+            --cell-bg: #ffffff;
             --wrong-color: #ef4444;
             --correct-color: #10b981;
             --grid-cols: 2;
-            --coord-color: #a78bfa; /* 座標數字顏色 */
         }
 
         * {
             box-sizing: border-box;
             user-select: none;
             -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body, html {
@@ -30,6 +34,7 @@
             font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
             background-color: var(--bg-color);
             overflow: hidden;
+            color: var(--text-main);
         }
 
         /* 視圖切換 */
@@ -41,122 +46,110 @@
             align-items: center;
             justify-content: center;
             position: absolute;
-            top: 0;
-            left: 0;
+            padding: 20px;
         }
         .view.active {
             display: flex;
         }
 
-        /* --- 標題與容器 --- */
-        .title-box {
-            text-align: center;
-            margin-bottom: 3vh;
-        }
-        .title-box h1 {
-            font-size: clamp(2rem, 6vw, 4rem);
-            color: var(--text-main);
-            margin: 0;
-            text-shadow: 2px 2px 4px rgba(255,255,255,0.5);
-        }
-
+        /* --- 卡片樣式 --- */
         .card {
-            background: rgba(255, 255, 255, 0.95);
-            padding: clamp(20px, 4vw, 40px);
+            background: white;
+            padding: clamp(20px, 5vw, 40px);
             border-radius: 24px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
-            width: 90%;
-            max-width: 600px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 500px;
             text-align: center;
         }
 
-        /* --- 按鈕樣式 --- */
+        /* --- 按鈕系統 --- */
         .btn {
-            font-size: clamp(1.2rem, 4vw, 1.8rem);
-            padding: 15px 30px;
-            background-color: var(--primary);
-            color: white;
+            font-size: clamp(1.1rem, 4vw, 1.5rem);
+            padding: 12px 28px;
             border: none;
-            border-radius: 16px;
+            border-radius: 12px;
             cursor: pointer;
             font-weight: bold;
-            box-shadow: 0 6px 0 var(--primary-dark);
-            transition: all 0.1s;
-            margin: 10px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
-        .btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 var(--primary-dark);
-        }
-        .btn-green { background-color: #10b981; box-shadow: 0 6px 0 #059669; }
-        .btn-orange { background-color: #f59e0b; box-shadow: 0 6px 0 #d97706; }
+        .btn:active { transform: scale(0.95); }
+        
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        
+        .btn-orange { background: var(--secondary); color: white; }
+        
         .btn-outline { 
-            background-color: white; 
+            background: transparent; 
+            border: 2px solid var(--primary); 
             color: var(--primary); 
-            border: 2px solid var(--primary);
-            box-shadow: 0 4px 0 var(--primary);
+            box-shadow: none;
         }
 
-        /* --- 設定區 --- */
-        .setting-group { margin-bottom: 25px; text-align: left; }
-        .setting-group label { display: block; font-weight: bold; color: var(--primary-dark); margin-bottom: 12px; font-size: 1.2rem; }
-        .setting-group select { width: 100%; padding: 15px; border-radius: 12px; border: 2px solid #ddd6fe; font-size: 1.1rem; outline: none; background-color: white; }
-
-        /* --- 遊戲畫面 --- */
-        #game-view { background-color: #ffffff; justify-content: space-between; }
+        /* --- 遊戲主區域 --- */
+        #game-view { background: #f1f5f9; padding: 0; }
+        
         .top-bar {
             width: 100%;
-            padding: 15px 30px;
+            padding: 10px 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #f5f3ff;
-            border-bottom: 3px solid #ede9fe;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            z-index: 10;
         }
-        .info-text { font-size: 1.5rem; font-weight: bold; color: #4c1d95; }
 
-        .game-content-wrapper {
-            flex-grow: 1;
+        .game-container {
+            flex: 1;
             display: flex;
             justify-content: center;
             align-items: center;
             width: 100%;
+            overflow: hidden;
             padding: 10px;
         }
 
-        /* 網格板：包含座標軸 */
-        .grid-board {
+        /* 網格板外層：確保正方形 */
+        .grid-wrapper {
+            position: relative;
+            background: #cbd5e1;
+            padding: 8px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
             display: grid;
-            /* 第一欄與第一列用於放座標數字 */
-            grid-template-columns: 40px repeat(var(--grid-cols), 1fr);
-            grid-template-rows: 40px repeat(var(--grid-cols), 1fr);
-            gap: 6px;
+            /* 座標軸尺寸：自動適應 */
+            grid-template-columns: 36px repeat(var(--grid-cols), 1fr);
+            grid-template-rows: 36px repeat(var(--grid-cols), 1fr);
+            gap: 4px;
             width: 100%;
-            max-width: min(90vw, 70vh);
+            max-width: min(92vw, 72vh);
             aspect-ratio: 1;
-            padding: 10px;
-            background: #ede9fe;
-            border-radius: 16px;
         }
 
-        /* 座標標籤樣式 */
+        /* 座標標籤 */
         .coord-label {
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--coord-color);
-            font-weight: bold;
-            font-size: 1.2rem;
-            user-select: none;
+            background: var(--coord-bg);
+            color: var(--coord-text);
+            font-weight: 800;
+            font-size: 1.1rem;
+            border-radius: 4px;
         }
+        .coord-label.corner { background: transparent; color: var(--primary); }
 
+        /* 字體格 */
         .grid-cell {
-            background: white;
-            border-radius: 8px;
+            background: var(--cell-bg);
+            border-radius: 6px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -164,112 +157,141 @@
             font-weight: bold;
             color: var(--text-main);
             cursor: pointer;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
-            transition: all 0.2s;
+            transition: transform 0.1s, background-color 0.2s;
             position: relative;
         }
 
-        .grid-board.revealed .grid-cell:not(.is-target) { opacity: 0.15; transform: scale(0.9); pointer-events: none; }
-        .grid-board.revealed .grid-cell.is-target {
-            background: #fef08a;
-            color: #854d0e;
-            transform: scale(1.1);
-            z-index: 10;
-            box-shadow: 0 10px 25px rgba(234, 179, 8, 0.4);
-            border: 4px solid #eab308;
-        }
-        .grid-board.revealed .grid-cell.is-target::after {
-            content: ''; position: absolute; width: 130%; height: 130%;
-            border: 6px solid var(--wrong-color); border-radius: 50%;
-            animation: circleDraw 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        /* 互動效果 */
+        .grid-cell:hover { background-color: #f8fafc; }
+        .grid-cell:active { transform: scale(0.92); }
+
+        /* 錯誤點擊 */
+        .grid-cell.error-shake {
+            background-color: #fee2e2 !important;
+            animation: shake 0.3s ease-in-out;
         }
 
-        @keyframes circleDraw {
+        /* 揭曉答案狀態 */
+        .grid-wrapper.revealed .grid-cell:not(.is-target) {
+            opacity: 0.2;
+            filter: grayscale(1);
+            pointer-events: none;
+        }
+        .grid-wrapper.revealed .grid-cell.is-target {
+            background: #fef08a !important;
+            color: #854d0e;
+            transform: scale(1.15);
+            z-index: 5;
+            box-shadow: 0 0 20px rgba(234, 179, 8, 0.6);
+            border: 3px solid var(--secondary);
+        }
+        .grid-wrapper.revealed .grid-cell.is-target::after {
+            content: '';
+            position: absolute;
+            width: 140%;
+            height: 140%;
+            border: clamp(4px, 1vw, 8px) solid var(--wrong-color);
+            border-radius: 50%;
+            animation: circleScale 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        @keyframes circleScale {
             from { transform: scale(0); opacity: 0; }
             to { transform: scale(1); opacity: 1; }
         }
 
-        .bottom-controls { width: 100%; padding: 15px; display: flex; flex-direction: column; align-items: center; background: white; border-top: 1px solid #f1f5f9; }
-        .hint-text { font-size: 0.9rem; color: #6d28d9; margin-top: 5px; }
+        .bottom-bar {
+            width: 100%;
+            padding: 15px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid #e2e8f0;
+        }
 
-        #end-view { background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); }
+        .instruction { font-size: 0.9rem; color: #64748b; font-weight: 500; }
+
+        /* 設定頁面優化 */
+        .setting-item { margin-bottom: 20px; text-align: left; }
+        .setting-item label { display: block; font-weight: 700; margin-bottom: 10px; color: var(--primary); }
+        select, input[type="range"] { width: 100%; padding: 12px; border-radius: 8px; border: 2px solid #e2e8f0; font-size: 1rem; }
     </style>
 </head>
 <body>
 
-    <!-- 1. 首頁選擇模式 -->
+    <!-- 啟動頁面 -->
     <div id="start-view" class="view active">
-        <div class="title-box">
-            <h1>🔍 找出不同字</h1>
-            <p style="color: #6d28d9; font-weight: bold;">投影互動・大腦體操 (座標輔助版)</p>
-        </div>
-        
         <div class="card">
-            <button class="btn btn-orange" style="width: 100%;" onclick="startChallengeMode()">
-                🏆 挑戰模式 (由易到難)
-            </button>
-            <p style="margin: 10px 0 20px; font-size: 0.9rem; color: #666;">系統自動切換難度，共 20 關</p>
+            <h1 style="margin-top:0; color:var(--primary)">🔍 找出不同字</h1>
+            <p style="color:#64748b; margin-bottom:30px">訓練眼力與專注力的大腦體操</p>
             
-            <button class="btn btn-outline" style="width: 100%;" onclick="switchView('config-view')">
-                ⚙️ 自定義模式 (活動帶領)
+            <button class="btn btn-primary" style="width: 100%; margin-bottom: 15px;" onclick="startMode('challenge')">
+                🚀 開始挑戰模式
             </button>
-            <p style="margin: 10px 0 0; font-size: 0.9rem; color: #666;">自由選擇網格大小與指定題目</p>
+            <button class="btn btn-outline" style="width: 100%;" onclick="switchView('config-view')">
+                ⚙️ 活動帶領設定
+            </button>
         </div>
     </div>
 
-    <!-- 2. 自定義設定頁面 -->
+    <!-- 設定頁面 -->
     <div id="config-view" class="view">
         <div class="card">
-            <h2 style="color: var(--primary-dark); margin-top: 0;">活動參數設定</h2>
+            <h2 style="margin-top:0">遊戲設定</h2>
             
-            <div class="setting-group">
-                <label>1. 網格難度 (寬 x 高)</label>
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <input type="range" id="config-size" min="2" max="12" value="5" oninput="document.getElementById('size-val').innerText = this.value + ' x ' + this.value">
-                    <span id="size-val" style="font-weight: bold; min-width: 80px; font-size: 1.2rem;">5 x 5</span>
-                </div>
+            <div class="setting-item">
+                <label>網格規模：<span id="size-display">5 x 5</span></label>
+                <input type="range" id="size-slider" min="2" max="12" value="5" oninput="document.getElementById('size-display').innerText = this.value + ' x ' + this.value">
             </div>
 
-            <div class="setting-group">
-                <label>2. 指定比對字組</label>
-                <select id="config-pair-select">
-                    <option value="random">--- 🎲 隨機自動換題 ---</option>
+            <div class="setting-item">
+                <label>指定題目組</label>
+                <select id="pair-selector">
+                    <option value="random">🎲 隨機跳題</option>
                 </select>
             </div>
 
-            <div style="margin-top: 30px; display: flex; gap: 10px;">
-                <button class="btn btn-outline" style="flex: 1;" onclick="switchView('start-view')">返回</button>
-                <button class="btn btn-green" style="flex: 2;" onclick="startCustomMode()">開始練習</button>
+            <div style="display:flex; gap:10px; margin-top:20px">
+                <button class="btn btn-outline" style="flex:1" onclick="switchView('start-view')">返回</button>
+                <button class="btn btn-primary" style="flex:2" onclick="startMode('custom')">確認開始</button>
             </div>
         </div>
     </div>
 
-    <!-- 3. 遊戲進行區 -->
+    <!-- 遊戲進行頁面 -->
     <div id="game-view" class="view">
         <div class="top-bar">
-            <div class="info-text">
-                <span id="progress-text">載入中...</span>
+            <div id="game-info" style="font-weight:800; font-size:1.2rem; color:var(--primary)">準備中...</div>
+            <button class="btn btn-outline" style="padding:6px 12px; font-size:0.9rem" onclick="switchView('start-view')">退出</button>
+        </div>
+
+        <div class="game-container">
+            <div id="grid-board" class="grid-wrapper">
+                <!-- 由 JS 動態產生 -->
             </div>
-            <button class="btn btn-outline" style="padding: 5px 15px; font-size: 1rem; margin: 0; box-shadow: none;" onclick="switchView('start-view')">返回主單</button>
         </div>
 
-        <div class="game-content-wrapper">
-            <!-- 網格容器 -->
-            <div class="grid-board" id="grid-board"></div>
-        </div>
-
-        <div class="bottom-controls">
-            <button id="action-btn" class="btn btn-orange" onclick="handleAction()">💡 顯示解答</button>
-            <div class="hint-text">💡 學員可喊出「橫向幾、縱向幾」來回答</div>
+        <div class="bottom-bar">
+            <button id="action-btn" class="btn btn-orange" style="width: 200px;" onclick="handleAction()">💡 顯示解答</button>
+            <div class="instruction">電腦操作可按【空白鍵】或【Enter】</div>
         </div>
     </div>
 
-    <!-- 4. 結束視圖 -->
+    <!-- 結束頁面 -->
     <div id="end-view" class="view">
-        <div class="card" style="background: white;">
-            <h1 style="font-size: 5rem; margin: 0;">🏆</h1>
-            <h2 style="color: var(--primary-dark);">太厲害了！</h2>
-            <button class="btn btn-green" onclick="switchView('start-view')">回到主選單</button>
+        <div class="card">
+            <div style="font-size:4rem">🏆</div>
+            <h2>太棒了！挑戰完成</h2>
+            <p id="end-msg">你已經完成所有預設關卡</p>
+            <button class="btn btn-primary" style="margin-top:20px" onclick="switchView('start-view')">回主選單</button>
         </div>
     </div>
 
@@ -289,155 +311,166 @@
         { base: "帥", odd: "師" }, { base: "璧", odd: "壁" }, { base: "刺", odd: "剌" }, 
         { base: "撤", odd: "撒" }, { base: "微", odd: "徵" }, { base: "亳", odd: "毫" },
         { base: "汩", odd: "汨" }, { base: "丐", odd: "丏" }, { base: "孑", odd: "孓" },
-        { base: "由", odd: "甲" }, { base: "由", odd: "申" }, { base: "荼", odd: "茶" },
-        { base: "菅", odd: "管" }, { base: "矛", odd: "予" }, { base: "衷", odd: "衰" },
-        { base: "陝", odd: "陜" }, { base: "擄", odd: "擄" }, { base: "既", odd: "即" },
-        { base: "戈", odd: "弋" }, { base: "汆", odd: "氽" }, { base: "栗", odd: "粟" },
-        { base: "卷", odd: "券" }, { base: "渲", odd: "宣" }, { base: "盲", odd: "肓" }
+        { base: "荼", odd: "茶" }, { base: "菅", odd: "管" }, { base: "衷", odd: "衰" },
+        { base: "陝", odd: "陜" }, { base: "既", odd: "即" }, { base: "戈", odd: "弋" },
+        { base: "汆", odd: "氽" }, { base: "栗", odd: "粟" }, { base: "卷", odd: "券" }
     ];
 
-    const CHALLENGE_LEVELS = [2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10];
+    const LEVELS = [2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 12];
 
-    let gameMode = 'challenge'; 
-    let currentLevel = 0;
-    let isShowingAnswer = false;
-    let targetIndex = -1; // 在遊戲格(不含座標)中的索引
-    let currentPair = null;
-    let customGridSize = 5;
-    let usedPairs = [];
+    let gameState = {
+        mode: 'challenge',
+        level: 0,
+        isRevealed: false,
+        targetIdx: -1,
+        currentPair: null,
+        gridSize: 5,
+        shuffledPool: []
+    };
 
     window.onload = () => {
-        const select = document.getElementById('config-pair-select');
-        PAIRS_DB.forEach((p, index) => {
+        const select = document.getElementById('pair-selector');
+        PAIRS_DB.forEach((p, idx) => {
             const opt = document.createElement('option');
-            opt.value = index;
-            opt.innerText = `${p.base} 對比 ${p.odd}`;
+            opt.value = idx;
+            opt.innerText = `${p.base} VS ${p.odd}`;
             select.appendChild(opt);
         });
     };
 
-    function switchView(viewId) {
+    function switchView(id) {
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        document.getElementById(viewId).classList.add('active');
+        document.getElementById(id).classList.add('active');
     }
 
-    function startChallengeMode() {
-        gameMode = 'challenge';
-        currentLevel = 0;
-        usedPairs = [...PAIRS_DB].sort(() => Math.random() - 0.5);
+    function startMode(mode) {
+        gameState.mode = mode;
+        gameState.level = 0;
+        gameState.isRevealed = false;
+        gameState.shuffledPool = [...PAIRS_DB].sort(() => Math.random() - 0.5);
+        
+        if (mode === 'custom') {
+            gameState.gridSize = parseInt(document.getElementById('size-slider').value);
+            const sel = document.getElementById('pair-selector').value;
+            gameState.currentPair = (sel === 'random') ? null : PAIRS_DB[parseInt(sel)];
+        }
+        
         switchView('game-view');
-        renderLevel();
+        renderGame();
     }
 
-    function startCustomMode() {
-        gameMode = 'custom';
-        currentLevel = 0;
-        customGridSize = parseInt(document.getElementById('config-size').value);
-        const selectVal = document.getElementById('config-pair-select').value;
-        currentPair = selectVal === 'random' ? PAIRS_DB[Math.floor(Math.random() * PAIRS_DB.length)] : PAIRS_DB[parseInt(selectVal)];
-        switchView('game-view');
-        renderLevel();
-    }
-
-    function renderLevel() {
-        isShowingAnswer = false;
+    function renderGame() {
+        gameState.isRevealed = false;
         const board = document.getElementById('grid-board');
-        const btn = document.getElementById('action-btn');
-        const progText = document.getElementById('progress-text');
+        const actionBtn = document.getElementById('action-btn');
+        const info = document.getElementById('game-info');
 
-        board.classList.remove('revealed');
         board.innerHTML = '';
-        btn.innerText = "💡 顯示解答";
-        btn.className = "btn btn-orange";
+        board.classList.remove('revealed');
+        actionBtn.innerText = "💡 顯示解答";
+        actionBtn.className = "btn btn-orange";
 
-        let cols;
-        if (gameMode === 'challenge') {
-            cols = CHALLENGE_LEVELS[currentLevel] || 10;
-            currentPair = usedPairs[currentLevel % usedPairs.length];
-            progText.innerText = `挑戰關卡 ${currentLevel + 1} / ${CHALLENGE_LEVELS.length}`;
+        let size;
+        if (gameState.mode === 'challenge') {
+            size = LEVELS[gameState.level] || 12;
+            gameState.currentPair = gameState.shuffledPool[gameState.level % PAIRS_DB.length];
+            info.innerText = `關卡 ${gameState.level + 1} / ${LEVELS.length}`;
         } else {
-            cols = customGridSize;
-            progText.innerText = `練習模式 ${cols}x${cols}`;
+            size = gameState.gridSize;
+            if (!gameState.currentPair || document.getElementById('pair-selector').value === 'random') {
+                gameState.currentPair = PAIRS_DB[Math.floor(Math.random() * PAIRS_DB.length)];
+            }
+            info.innerText = `練習模式 ${size}x${size}`;
         }
 
-        document.documentElement.style.setProperty('--grid-cols', cols);
-        targetIndex = Math.floor(Math.random() * (cols * cols));
+        document.documentElement.style.setProperty('--grid-cols', size);
+        gameState.targetIdx = Math.floor(Math.random() * (size * size));
 
-        // 字體大小隨網格調整
-        let fontSize = `calc( (min(90vw, 70vh) / ${cols + 1}) * 0.7 )`;
+        // 計算適當字體
+        const fontSize = `calc( (min(92vw, 72vh) / ${size + 1.2}) * 0.75 )`;
 
-        // 建立座標網格 (cols + 1) x (cols + 1)
-        for (let r = 0; r <= cols; r++) {
-            for (let c = 0; c <= cols; c++) {
+        // 繪製座標與網格
+        for (let r = 0; r <= size; r++) {
+            for (let c = 0; c <= size; c++) {
                 const cell = document.createElement('div');
                 
                 if (r === 0 && c === 0) {
-                    // 左上角空白
-                    cell.className = 'coord-label';
+                    cell.className = 'coord-label corner';
+                    cell.innerHTML = '🚩';
                 } else if (r === 0) {
-                    // 橫向座標
                     cell.className = 'coord-label';
                     cell.innerText = c;
                 } else if (c === 0) {
-                    // 縱向座標
                     cell.className = 'coord-label';
                     cell.innerText = r;
                 } else {
-                    // 遊戲內容格
-                    const actualIdx = (r - 1) * cols + (c - 1);
+                    // 內容格
+                    const currentIdx = (r - 1) * size + (c - 1);
                     cell.className = 'grid-cell';
                     cell.style.fontSize = fontSize;
-                    cell.innerText = (actualIdx === targetIndex) ? currentPair.odd : currentPair.base;
-                    if (actualIdx === targetIndex) cell.classList.add('is-target');
+                    cell.innerText = (currentIdx === gameState.targetIdx) ? gameState.currentPair.odd : gameState.currentPair.base;
                     
-                    cell.onclick = () => {
-                        if (isShowingAnswer) return;
-                        if (actualIdx === targetIndex) showAnswer();
-                        else {
-                            cell.style.backgroundColor = '#fee2e2';
-                            setTimeout(() => cell.style.backgroundColor = 'white', 300);
-                        }
-                    };
+                    if (currentIdx === gameState.targetIdx) cell.classList.add('is-target');
+                    
+                    cell.onclick = () => onCellClick(currentIdx, cell);
                 }
                 board.appendChild(cell);
             }
         }
     }
 
-    function handleAction() {
-        if (!isShowingAnswer) showAnswer();
-        else nextLevel();
-    }
-
-    function showAnswer() {
-        isShowingAnswer = true;
-        document.getElementById('grid-board').classList.add('revealed');
-        const btn = document.getElementById('action-btn');
-        btn.innerText = (gameMode === 'challenge' && currentLevel === CHALLENGE_LEVELS.length - 1) ? "🏁 結束挑戰" : "➡️ 下一題";
-        btn.className = "btn btn-green";
-    }
-
-    function nextLevel() {
-        if (gameMode === 'challenge') {
-            currentLevel++;
-            if (currentLevel >= CHALLENGE_LEVELS.length) switchView('end-view');
-            else renderLevel();
+    function onCellClick(idx, el) {
+        if (gameState.isRevealed) return;
+        
+        if (idx === gameState.targetIdx) {
+            reveal();
         } else {
-            if (document.getElementById('config-pair-select').value === 'random') {
-                currentPair = PAIRS_DB[Math.floor(Math.random() * PAIRS_DB.length)];
-            }
-            renderLevel();
+            el.classList.add('error-shake');
+            if (window.navigator.vibrate) window.navigator.vibrate(50);
+            setTimeout(() => el.classList.remove('error-shake'), 400);
         }
     }
 
+    function handleAction() {
+        if (!gameState.isRevealed) reveal();
+        else next();
+    }
+
+    function reveal() {
+        gameState.isRevealed = true;
+        document.getElementById('grid-board').classList.add('revealed');
+        const btn = document.getElementById('action-btn');
+        btn.innerText = "➡️ 下一題";
+        btn.className = "btn btn-primary";
+        
+        if (gameState.mode === 'challenge' && gameState.level === LEVELS.length - 1) {
+            btn.innerText = "🏁 完成挑戰";
+        }
+    }
+
+    function next() {
+        if (gameState.mode === 'challenge') {
+            gameState.level++;
+            if (gameState.level >= LEVELS.length) {
+                switchView('end-view');
+            } else {
+                renderGame();
+            }
+        } else {
+            renderGame();
+        }
+    }
+
+    // 鍵盤支援
     document.addEventListener('keydown', (e) => {
         if (document.getElementById('game-view').classList.contains('active')) {
-            if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') {
+            if (e.code === 'Space' || e.code === 'Enter') {
                 e.preventDefault();
                 handleAction();
             }
         }
     });
+
 </script>
 </body>
 </html>
